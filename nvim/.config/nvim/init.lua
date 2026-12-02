@@ -77,15 +77,6 @@ vim.go.splitbelow = true
 vim.go.splitright = true
 vim.o.foldtext = 'v:lua.FoldText()'
 
-vim.g.markdown_fenced_languages = {
-	'ts=typescript',
-	'tsx=typescriptreact',
-	'zsh=zsh',
-	'sh=sh',
-	'bash=bash',
-	'js=javascript',
-}
-
 vim.cmd('filetype plugin on')
 vim.cmd('syntax enable')
 
