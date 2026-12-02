@@ -173,17 +173,15 @@ local plugin_configs = {
 	{
 		'jmbuhr/otter.nvim',
 		config = function()
-			-- otter finds code cells through treesitter injections, which only exist for
-			-- languages with an installed parser (markdown ships with nvim; python doesn't)
-			require('nvim-treesitter').install({ 'python' })
-
+			-- otter finds code blocks through treesitter injections, so a language only
+			-- works if its parser is installed in the nvim-treesitter config above
 			local otter = require("otter")
 			otter.setup({
 				lsp = {
-					-- `:h events` that cause the diagnostics to update. Set to:
-					-- { "BufWritePost", "InsertLeave", "TextChanged" } for less performant
-					-- but more instant diagnostic updates
-					diagnostic_update_events = { "BufWritePost" },
+					-- `:h events` that copy the document into the otter buffers so their
+					-- LSPs re-check it. Without the edit events, diagnostics stay stale
+					-- until the file is saved.
+					diagnostic_update_events = { "BufWritePost", "InsertLeave", "TextChanged" },
 					-- function to find the root dir where the otter-ls is started
 					root_dir = function(_, bufnr)
 						return vim.fs.root(bufnr or 0, {
@@ -221,7 +219,10 @@ local plugin_configs = {
 				handle_leading_whitespace = true,
 				-- mapping of filetypes to extensions for those not already included in otter.tools.extensions
 				-- e.g. ["bash"] = "sh"
-				extensions = {},
+				extensions = {
+					gdscript = 'gd',
+					scss = 'scss',
+				},
 				-- add event listeners for LSP events for debugging
 				debug = false,
 				verbose = { -- set to false to disable all verbose messages
@@ -230,17 +231,16 @@ local plugin_configs = {
 			})
 
 			-- setup() only configures otter; it does nothing until activated per buffer.
-			-- jupytext opens notebooks as markdown, so attach otter to those buffers to
-			-- get LSP (pyright/ty) inside their ```python cells
+			-- Attach it to every markdown buffer (including jupytext notebooks) so code
+			-- blocks in any language otter knows get that language's LSP. A language
+			-- only gets an LSP if one is enabled for its filetype in lsp.lua.
 			vim.api.nvim_create_autocmd('FileType', {
-				group = vim.api.nvim_create_augroup('OtterNotebooks', { clear = true }),
+				group = vim.api.nvim_create_augroup('OtterMarkdown', { clear = true }),
 				pattern = 'markdown',
 				callback = function(event)
-					if vim.api.nvim_buf_get_name(event.buf):match('%.ipynb$') then
-						vim.api.nvim_buf_call(event.buf, function()
-							otter.activate({ 'python' })
-						end)
-					end
+					vim.api.nvim_buf_call(event.buf, function()
+						otter.activate()
+					end)
 				end,
 			})
 		end
