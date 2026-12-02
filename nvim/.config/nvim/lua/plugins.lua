@@ -83,6 +83,72 @@ vim.keymap.set('n', '<leader>u', '<cmd>Undotree<cr>', {
 local plugin_configs = {
 	-- Base
 	{
+		'nvim-treesitter/nvim-treesitter',
+		config = function()
+			-- Also used by injections, e.g. fenced code blocks in markdown, so
+			-- include languages that are only ever seen embedded in other files.
+			-- Already-installed parsers are skipped, and installs run async.
+			require('nvim-treesitter').install({
+				'bash',
+				'c',
+				'cpp',
+				'css',
+				'csv',
+				'diff',
+				'dockerfile',
+				'gdscript',
+				'git_config',
+				'git_rebase',
+				'gitattributes',
+				'gitcommit',
+				'gitignore',
+				'go',
+				'hcl',
+				'html',
+				'ini',
+				'javascript',
+				'jq',
+				'jsdoc',
+				'json',
+				'json5',
+				'lua',
+				'luadoc',
+				'make',
+				'markdown',
+				'markdown_inline',
+				'printf',
+				'python',
+				'query',
+				'regex',
+				'rust',
+				'scss',
+				'sql',
+				'terraform',
+				'toml',
+				'tsx',
+				'typescript',
+				'vim',
+				'vimdoc',
+				'xml',
+				'yaml',
+				'zsh',
+			})
+
+			-- nvim-treesitter's main branch only installs parsers; highlighting
+			-- has to be started per buffer. Fall back to regex syntax when no
+			-- parser exists for the filetype.
+			vim.api.nvim_create_autocmd('FileType', {
+				group = vim.api.nvim_create_augroup('TreesitterStart', { clear = true }),
+				callback = function(event)
+					local lang = vim.treesitter.language.get_lang(event.match)
+					if lang and vim.treesitter.language.add(lang) then
+						vim.treesitter.start(event.buf, lang)
+					end
+				end,
+			})
+		end,
+	},
+	{
 		'goerz/jupytext.nvim',
 		config = function()
 			local jupytextOk, jupytext = pcall(require, 'jupytext')
