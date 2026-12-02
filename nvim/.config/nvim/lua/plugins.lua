@@ -658,103 +658,112 @@ local plugin_configs = {
 	{
 		'jay-babu/mason-nvim-dap.nvim',
 		config = function()
-			-- setup
-			require('mason-nvim-dap').setup({
-				ensure_installed = { 'js' },
-				automatic_installation = false,
-				handlers = {
-					function(config)
-						require('mason-nvim-dap').default_setup(config)
-					end,
-				},
-			})
+			-- mason-nvim-dap's default configurations look up debugger binaries
+			-- when loaded, which takes ~0.6s on WSL (each missed lookup scans the
+			-- Windows dirs on PATH), so DAP is set up on first use instead.
+			local dap_loaded = false
+			local function setup_dap()
+				if dap_loaded then
+					return
+				end
+				dap_loaded = true
 
-			require('nvim-dap-virtual-text').setup({})
-			require('dapui').setup()
+				require('mason-nvim-dap').setup({
+					ensure_installed = { 'js' },
+					automatic_installation = false,
+					handlers = {
+						function(config)
+							require('mason-nvim-dap').default_setup(config)
+						end,
+					},
+				})
 
-			local dap = require('dap')
-			dap.adapters['pwa-node'] = {
-				type = 'server',
-				host = 'localhost',
-				port = '${port}',
-				executable = {
-					command = 'js-debug-adapter',
-					args = { '${port}' },
-				},
-			}
+				require('nvim-dap-virtual-text').setup({})
+				require('dapui').setup()
 
-			local js_configurations = {
-				{
-					type = 'pwa-node',
-					request = 'launch',
-					name = 'Launch current file',
-					program = '${file}',
-					cwd = '${workspaceFolder}',
-				},
-				{
-					type = 'pwa-node',
-					request = 'attach',
-					name = 'Attach to process',
-					processId = require('dap.utils').pick_process,
-					cwd = '${workspaceFolder}',
-				},
-			}
+				local dap = require('dap')
+				dap.adapters['pwa-node'] = {
+					type = 'server',
+					host = 'localhost',
+					port = '${port}',
+					executable = {
+						command = 'js-debug-adapter',
+						args = { '${port}' },
+					},
+				}
 
-			for _, language in ipairs({
-				'javascript',
-				'javascriptreact',
-				'typescript',
-				'typescriptreact',
-			}) do
-				dap.configurations[language] = js_configurations
+				local js_configurations = {
+					{
+						type = 'pwa-node',
+						request = 'launch',
+						name = 'Launch current file',
+						program = '${file}',
+						cwd = '${workspaceFolder}',
+					},
+					{
+						type = 'pwa-node',
+						request = 'attach',
+						name = 'Attach to process',
+						processId = require('dap.utils').pick_process,
+						cwd = '${workspaceFolder}',
+					},
+				}
+
+				for _, language in ipairs({
+					'javascript',
+					'javascriptreact',
+					'typescript',
+					'typescriptreact',
+				}) do
+					dap.configurations[language] = js_configurations
+				end
+
+				require('dap').listeners.after.event_initialized['dapui'] = function()
+					require('dapui').open()
+				end
+
+				require('dap').listeners.before.event_terminated['dapui'] = function()
+					require('dapui').close()
+				end
+
+				require('dap').listeners.before.event_exited['dapui'] = function()
+					require('dapui').close()
+				end
+
+				require('dap').listeners.after.event_initialized['keymaps'] = function()
+					vim.o.mouse = 'nv'
+					vim.keymap.set('n', '<F3>', function()
+						require('dap').step_over()
+					end, { desc = 'Debugger: step over' })
+					vim.keymap.set('n', '<F2>', function()
+						require('dap').step_into()
+					end, { desc = 'Debugger: step into' })
+					vim.keymap.set('n', '<F12>', function()
+						require('dap').step_out()
+					end, { desc = 'Debugger: step out' })
+					vim.keymap.set('n', '<C-c>', function()
+						require('dap').terminate()
+					end, { desc = 'Debugger: terminate' })
+				end
+
+				require('dap').listeners.before.event_terminated['keymaps'] = function()
+					vim.o.mouse = ''
+				end
+
+				require('dap').listeners.before.event_exited['keymaps'] = function()
+					vim.o.mouse = ''
+				end
 			end
 
-			-- keymappings
-
 			vim.keymap.set('n', '<F4>', function()
+				setup_dap()
 				require('dap').continue()
 			end, { desc = 'Debugger: continue' })
 
 			vim.keymap.set('n', '<leader>b', function()
+				setup_dap()
 				require('dap').toggle_breakpoint()
 			end, { desc = 'Debugger: toggle breakpoint' })
-
-			-- listeners
-			require('dap').listeners.after.event_initialized['dapui'] = function()
-				require('dapui').open()
-			end
-
-			require('dap').listeners.before.event_terminated['dapui'] = function()
-				require('dapui').close()
-			end
-
-			require('dap').listeners.before.event_exited['dapui'] = function()
-				require('dapui').close()
-			end
-
-			require('dap').listeners.after.event_initialized['keymaps'] = function()
-				vim.o.mouse = 'nv'
-				vim.keymap.set('n', '<F3>', function()
-					require('dap').step_over()
-				end, { desc = 'Debugger: step over' })
-				vim.keymap.set('n', '<F2>', function()
-					require('dap').step_into()
-				end, { desc = 'Debugger: step into' })
-				vim.keymap.set('n', '<F12>', function()
-					require('dap').step_out()
-				end, { desc = 'Debugger: step out' })
-				vim.keymap.set('n', '<C-c>', function()
-					require('dap').terminate()
-				end, { desc = 'Debugger: terminate' })
-			end
-
-			require('dap').listeners.before.event_terminated['keymaps'] = function()
-				vim.o.mouse = ''
-			end
-
-			require('dap').listeners.before.event_exited['keymaps'] = function()
-				vim.o.mouse = ''
-			end
 		end,
 	},
 	{
