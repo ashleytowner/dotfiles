@@ -584,6 +584,7 @@ local plugin_configs = {
 					col = 1,
 				},
 			})
+			require('jupytext_gitsigns').setup()
 			vim.keymap.set(
 				'n',
 				'gsh',
