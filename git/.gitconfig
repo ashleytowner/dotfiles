@@ -1,6 +1,7 @@
 [core]
 	editor = "nvim"
 	pager = "delta"
+	attributesFile = "~/dotfiles/git/attributes"
 [delta]
 	line-numbers = true
 	side-by-side = true
@@ -19,6 +20,10 @@
 	gpgsign = true
 [diff]
 	tool = "nvimdiff"
+[diff "jupytext"]
+	# Diff notebooks as the same markdown jupytext.nvim shows
+	textconv = "jupytext --from ipynb --to markdown --output -"
+	cachetextconv = true
 [difftool]
 	prompt = true
 [difftool.nvimdiff]
