@@ -815,6 +815,11 @@ local plugin_configs = {
 						condition = function(utils)
 							return utils.root_has_file({ '.venv/bin/mypy' })
 						end,
+						-- mypy checks a temp copy via --shadow-file, but the real file must
+						-- still exist, so skip new buffers until they're first saved
+						runtime_condition = function(params)
+							return vim.uv.fs_stat(params.bufname) ~= nil
+						end,
 						method = null_ls.methods.DIAGNOSTICS,
 					}),
 				},
