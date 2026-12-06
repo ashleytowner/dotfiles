@@ -586,18 +586,6 @@ local plugin_configs = {
 			vim.keymap.set('n', 'gsb', function()
 				gs.blame_line({ full = true })
 			end, { desc = 'GitSigns blame line' })
-			vim.keymap.set(
-				'n',
-				'gss',
-				gs.stage_hunk,
-				{ desc = 'GitSigns stage hunk' }
-			)
-			vim.keymap.set(
-				'n',
-				'gsS',
-				gs.undo_stage_hunk,
-				{ desc = 'GitSigns undo stage hunk' }
-			)
 			vim.keymap.set('n', ']h', function()
 				gs.nav_hunk('next')
 			end, { desc = 'GitSigns next hunk' })
