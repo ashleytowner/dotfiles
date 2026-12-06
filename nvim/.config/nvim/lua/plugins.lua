@@ -503,15 +503,19 @@ local plugin_configs = {
 			})
 
 			vim.keymap.set('n', '<leader>w', function()
-				require('hop').hint_words()
+				---@diagnostic disable-next-line: assign-type-mismatch
+				require('hop').hint_words({ direction = nil })
 			end, { noremap = true, desc = 'Hop words' })
 
 			vim.keymap.set('n', '<leader>f', function()
-				require('hop').hint_char1()
+				---@diagnostic disable-next-line: assign-type-mismatch
+				require('hop').hint_char1({ direction = nil })
 			end, { noremap = true, desc = 'Hop character' })
 
 			vim.keymap.set('n', '<leader>s', function()
 				require('hop').hint_char2({
+					---@diagnostic disable-next-line: assign-type-mismatch
+					direction = nil,
 					hint_position = require('hop.hint').HintPosition.END,
 					hint_offset = -1,
 				})
@@ -996,10 +1000,7 @@ local plugin_configs = {
 					mason = true,
 					markdown = true,
 					dap = true,
-					telescope = {
-						enabled = true,
-						-- style = 'nvchad',
-					},
+					telescope = true
 				},
 			})
 		end,
