@@ -159,7 +159,7 @@ local plugin_configs = {
 
 			local opts = {
 				jupytext = 'jupytext',
-				format = "markdown",
+				format = "py:percent",
 				update = true,
 				filetype = require("jupytext").get_filetype,
 				new_template = require("jupytext").default_new_template(),
