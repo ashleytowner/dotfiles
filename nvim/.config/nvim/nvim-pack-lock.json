@@ -96,6 +96,10 @@
       "rev": "46aa467dca16cf3dfe27098042402066d2ae242d",
       "src": "https://github.com/folke/neodev.nvim"
     },
+    "no-neck-pain.nvim": {
+      "rev": "02a835c850a4059cc3c3b7b23ab78f286d56cef8",
+      "src": "https://github.com/shortcuts/no-neck-pain.nvim"
+    },
     "none-ls.nvim": {
       "rev": "c4b82bb63b13856ba4d6b971b7aad3bb38fc6fe2",
       "src": "https://github.com/nvimtools/none-ls.nvim"
