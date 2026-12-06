@@ -36,6 +36,7 @@ vim.pack.add({
 	'https://github.com/jay-babu/mason-nvim-dap.nvim',
 	'https://github.com/mfussenegger/nvim-dap',
 	'https://github.com/theHamsta/nvim-dap-virtual-text',
+	'https://github.com/shortcuts/no-neck-pain.nvim',
 	'https://github.com/rcarriga/nvim-dap-ui',
 	'https://github.com/nvim-neotest/nvim-nio',
 	'https://github.com/neovim/nvim-lspconfig',
@@ -168,6 +169,16 @@ local plugin_configs = {
 			}
 
 			jupytext.setup(opts)
+		end
+	},
+	{
+		'shortcuts/no-neck-pain.nvim',
+		config = function()
+			require("no-neck-pain").setup({
+				width = 120,
+				mappings = { enabled = true },
+				autocmds = { enableOnVimEnter = true }
+			})
 		end
 	},
 	{
