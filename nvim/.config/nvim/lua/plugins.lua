@@ -189,11 +189,7 @@ local plugin_configs = {
 			local otter = require("otter")
 			otter.setup({
 				lsp = {
-					-- `:h events` that copy the document into the otter buffers so their
-					-- LSPs re-check it. Without the edit events, diagnostics stay stale
-					-- until the file is saved.
 					diagnostic_update_events = { "BufWritePost", "InsertLeave", "TextChanged" },
-					-- function to find the root dir where the otter-ls is started
 					root_dir = function(_, bufnr)
 						return vim.fs.root(bufnr or 0, {
 							".git",
@@ -202,55 +198,36 @@ local plugin_configs = {
 						}) or vim.fn.getcwd(0)
 					end,
 				},
-				-- options related to the otter buffers
 				buffers = {
-					-- if set to true, the filetype of the otterbuffers will be set.
-					-- otherwise only the autocommand of lspconfig that attaches
-					-- the language server will be executed without setting the filetype
-					--- this setting is deprecated and will default to true in the future
 					set_filetype = true,
-					-- write <path>.otter.<embedded language extension> files
-					-- to disk on save of main buffer.
-					-- usefule for some linters that require actual files.
-					-- otter files are deleted on quit or main buffer close
 					write_to_disk = false,
-					-- a table of preambles for each language. The key is the language and the value is a table of strings that will be written to the otter buffer starting on the first line.
 					preambles = {},
-					-- a table of postambles for each language. The key is the language and the value is a table of strings that will be written to the end of the otter buffer.
 					postambles = {},
-					-- A table of patterns to ignore for each language. The key is the language and the value is a lua match pattern to ignore.
-					-- lua patterns: https://www.lua.org/pil/20.2.html
 					ignore_pattern = {
-						-- ipython cell magic (lines starting with %) and shell commands (lines starting with !)
 						python = "^(%s*[%%!].*)",
 					},
 				},
-				-- remove whitespace from the beginning of the code chunks when writing to the otter buffers
-				-- and calculate it back in when handling lsp requests
 				handle_leading_whitespace = true,
-				-- mapping of filetypes to extensions for those not already included in otter.tools.extensions
-				-- e.g. ["bash"] = "sh"
 				extensions = {
 					gdscript = 'gd',
 					scss = 'scss',
 				},
-				-- add event listeners for LSP events for debugging
 				debug = false,
-				verbose = { -- set to false to disable all verbose messages
-					no_code_found = false, -- warn if otter.activate is called, but no injected code was found
+				verbose = {
+					no_code_found = false,
 				},
 			})
 
-			-- setup() only configures otter; it does nothing until activated per buffer.
-			-- Attach it to every markdown buffer (including jupytext notebooks) so code
-			-- blocks in any language otter knows get that language's LSP. A language
-			-- only gets an LSP if one is enabled for its filetype in lsp.lua.
 			vim.api.nvim_create_autocmd('FileType', {
 				group = vim.api.nvim_create_augroup('OtterMarkdown', { clear = true }),
 				pattern = 'markdown',
 				callback = function(event)
 					vim.api.nvim_buf_call(event.buf, function()
-						otter.activate()
+						local bufname = vim.api.nvim_buf_get_name(event.buf)
+						-- We don't want this to run in hover windows
+						if bufname ~= nil and bufname ~= "" then
+							otter.activate()
+						end
 					end)
 				end,
 			})
