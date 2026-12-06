@@ -51,7 +51,7 @@ local function set_keymaps(bufnr)
 	})
 
 	vim.keymap.set('n', '[d', function()
-		vim.diagnostic.jump({ count = -1, float = true })
+		vim.diagnostic.jump({ count = -1, float = true, border = ascii_border })
 	end, {
 		noremap = true,
 		silent = true,
@@ -60,7 +60,7 @@ local function set_keymaps(bufnr)
 	})
 
 	vim.keymap.set('n', ']d', function()
-		vim.diagnostic.jump({ count = 1, float = true })
+		vim.diagnostic.jump({ count = 1, float = true, border = ascii_border })
 	end, {
 		noremap = true,
 		silent = true,
@@ -74,7 +74,7 @@ local function set_keymaps(bufnr)
 		end
 		vim.diagnostic.open_float(
 			nil,
-			{ prefix = formatFunction, border = 'rounded' }
+			{ prefix = formatFunction, border = ascii_border }
 		)
 	end, {
 		noremap = true,
