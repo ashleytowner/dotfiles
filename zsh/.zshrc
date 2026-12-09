@@ -24,8 +24,8 @@ export FZF_COMPLETION_TRIGGER='**'
 export FZF_DEFAULT_COMMAND='rg --files --hidden'
 export FZF_DEFAULT_DIR_COMMAND='find . -type d -not -path "*/.git/*" -not -path "*/.git"'
 
-export CC="clang-20"
-export CXX="clang++-20"
+export CC="gcc"
+export CXX="g++"
 
 export PATH="/opt:$PATH:$HOME/go/bin:/usr/local/go/bin:$HOME/bin:/opt/homebrew/bin:$HOME/.local/bin"
 
